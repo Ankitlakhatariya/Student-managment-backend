@@ -26,9 +26,9 @@ connection=psycopg2.connect(
 # # what is the use of raload option
 
 class Student(BaseModel):
-    id : int 
-    name : str
-    course : str
+    id : int =None
+    name : str =None
+    course : str =None
 
 
 # get all student data 
@@ -100,6 +100,52 @@ def upadate_student_record(id : int,student : Student):
             cursor.close()
             return  HTTPException(status_code=400,detail='ID already Exiest')
     
+#
+@app.patch('/students/{id}')
+def Partialy_update(id : int,student :Student):
+    cursor=connection.cursor()
+    try:
+        if(student.id !=None):
+            cursor.execute('UPDATE students SET id=%s, WHERE id=%s',(student.id,id))
+        if(student.name !=None):
+            cursor.execute('UPDATE students SET name=%s, WHERE id=%s',(student.name,id))
+        if(student.course !=None):
+            cursor.execute('UPDATE students SET course=%s, WHERE id=%s',(student.course,id))
+        if(cursor.rowcount==0):
+            cursor.close()
+            raise HTTPException(status_code=404,detail="Id is not exeiest")
+        connection.commit()
+        cursor.close()
+        return HTTPException(status_code=201,detail="student Record Successfully Update")
+            
+            
+    except psycopg2.IntegrityError:
+        connection.rollback() #rollback is usefor 
+        cursor.close()
+        return  HTTPException(status_code=400,detail='ID already Exiest')
+
+
+# Delete student record
+@app.delete('/students/{id}')
+def delete_student_record(id: int):
+    try:
+        cursor = connection.cursor()
+        cursor.execute('DELETE FROM students WHERE id=%s',(id,))
+        if cursor.rowcount == 0:
+            cursor.close()
+            raise HTTPException(status_code=404,detail="Student ID not found")
+        connection.commit()
+        cursor.close()
+        return HTTPException(status_code=201,detail="student Record Successfully deleted")
+
+    except HTTPException:
+        connection.rollback()
+        cursor.close()
+        raise HTTPException(status_code=500, detail="ID not valid")   
+        
+        
+        
+        
     
     
     
