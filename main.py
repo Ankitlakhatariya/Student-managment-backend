@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
 load_dotenv()
 import os
-
+Base_url='https://student-managment-backend-vp99.onrender.com'
 app=FastAPI()
 
 app.add_middleware(
