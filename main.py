@@ -1,22 +1,34 @@
 from fastapi import FastAPI,HTTPException
 import psycopg2
 from pydantic import BaseModel
-
+from fastapi.middleware.cors import CORSMiddleware
+from dotenv import load_dotenv
+load_dotenv()
+import os
 
 app=FastAPI()
 
-connection=psycopg2.connect(
-    host='localhost',
-    port='5433',
-    database='postgres',
-    user='postgres',
-    password='Ankit@8865',
-    
-    
-    
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173"
+    ],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 
+
+# connection=psycopg2.connect(
+#     host='localhost',
+#     port='5433',
+#     database='postgres',
+#     user='postgres',
+#     password='Ankit@8865',
+  
+# )
+connection=psycopg2.connect(os.getenv('DATABASE_URL'))
 
 
   # Client is a browser and uvicorn is softwear server both run on single local machine so url is   http://127.0.0.1:8000  
@@ -38,7 +50,6 @@ def get_all_students():
     cursor=connection.cursor() # cursor is object to  #cursur execute execute the sql query 
     cursor.execute('SELECT * FROM students') # execute the query to fetch all students
     rows = cursor.fetchall()  # fetchall() fetch the all rows from result in query running 
-    return rows
     result=[]
     for row in rows:
         result.append({
@@ -178,3 +189,4 @@ def delete_student_record(id: int):
 
 
 
+#map filter and reduce method all information
